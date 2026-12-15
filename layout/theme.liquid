@@ -1,5 +1,16 @@
 <!doctype html>
-<html class="js" lang="{{ request.locale.iso_code }}-{{ localization.country.iso_code }}">
+{%- comment -%} ES-BLEED-1 (15 Dec): Spanish root pages/articles (wrapper div lang="es" class="mgx-es") = canonical root, noindex on market folders, lang es-US {%- endcomment -%}
+{%- liquid
+  assign es_page = false
+  if template.name == 'page' and page.content contains 'lang="es" class="mgx-es"'
+    assign es_page = true
+    assign es_root = shop.url | append: '/pages/' | append: page.handle
+  elsif template.name == 'article' and article.content contains 'lang="es" class="mgx-es"'
+    assign es_page = true
+    assign es_root = shop.url | append: '/blogs/' | append: article.handle
+  endif
+-%}
+<html class="js" lang="{% if es_page %}es-US{% else %}{{ request.locale.iso_code }}-{{ localization.country.iso_code }}{% endif %}">
   <head>
     {%- render 'mgx-app-delay' -%}
     {%- render 'mgx-jdgm-zero' -%}
@@ -13,8 +24,21 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="">
+    {%- comment -%} ES-BLEED-1 addendum (15 Dec, stopgap until the en-es market is removed): every /en-es/ URL = canonical root + noindex {%- endcomment -%}
+    {%- assign mgx_enes = false -%}{%- if routes.root_url == '/en-es' -%}{%- assign mgx_enes = true -%}{%- endif -%}
+    {%- if mgx_enes and es_page -%}
+    <link rel="canonical" href="{{ es_root }}">
+    {%- elsif mgx_enes -%}
+    <link rel="canonical" href="{% if template.name == 'index' %}{{ shop.url }}/{% else %}{{ canonical_url | replace: 'magyx.co/en-es', 'magyx.co' }}{% endif %}">
+    {%- elsif es_page -%}
+    <link rel="canonical" href="{{ es_root }}">
+    {%- if routes.root_url == '/' %}
+    <link rel="alternate" hreflang="es-US" href="{{ es_root }}">
+    {%- endif -%}
+    {%- else %}
     <link rel="canonical" href="{{ canonical_url }}">
     {%- render 'mgx-hreflang' -%}
+    {%- endif -%}
 
     {%- if settings.favicon != blank -%}
       <link
@@ -102,6 +126,8 @@
       endif
     -%}
     {%- if template.name == 'article' and localization.country.iso_code == 'IE' and article.tags contains 'mgx-noindex-ie' -%}{%- assign mgx_noindex = true -%}{%- endif -%}
+    {%- if es_page and routes.root_url != '/' -%}{%- assign mgx_noindex = true -%}{%- endif -%}
+    {%- if mgx_enes -%}{%- assign mgx_noindex = true -%}{%- endif -%}
     {%- if mgx_noindex %}
     <meta name="robots" content="noindex,follow">
     {%- endif %}
