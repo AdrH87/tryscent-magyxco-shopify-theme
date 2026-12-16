@@ -1,0 +1,25 @@
+{%- comment -%}
+  One image of snippets/fmx-media-gallery.liquid. Brand names are removed from the alt text like elsewhere in the theme.
+  Accepts: image, alt, product, index {Number} 1 = first slide, thumb {Boolean} thumbnail instead of a slide
+{%- endcomment -%}
+{%- assign img_text = alt | default: product.title -%}
+{%- capture img_alt -%}{%- render 'pm-designer-short', product: product, text: img_text -%}{%- endcapture -%}
+{%- if thumb -%}
+  <img
+    src="{{ image | image_url: width: 200, height: 200 }}"
+    alt="{{ img_alt | strip | escape }}"
+    width="150"
+    height="150"
+    loading="lazy"
+    class="productThumbnail swiper-slide">
+{%- else -%}
+  <img
+    src="{{ image | image_url: width: 1500 }}"
+    srcset="{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w"
+    sizes="(min-width: 990px) 50vw, 100vw"
+    alt="{{ img_alt | strip | escape }}"
+    width="{{ image.width }}"
+    height="{{ image.height }}"
+    {% if index == 1 %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+    class="productSwiperImage swiper-slide">
+{%- endif -%}

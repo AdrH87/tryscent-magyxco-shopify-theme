@@ -1,0 +1,6 @@
+{%- comment -%}
+  Short scent description in the buy box (custom.scent_description), in the editorial style of fmx-main-product.
+{%- endcomment -%}
+{%- if product.metafields.custom.scent_description != blank -%}
+  <p class="pm-sdesc">{{ product.metafields.custom.scent_description }}</p>
+{%- endif -%}

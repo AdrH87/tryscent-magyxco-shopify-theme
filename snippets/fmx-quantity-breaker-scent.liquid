@@ -1,0 +1,21 @@
+{%- comment -%}
+  One scent as a JSON object for snippets/fmx-quantity-breaker.liquid.
+  Accepts: product {Object}
+{%- endcomment -%}
+{%- capture scent_short -%}{%- render 'pm-designer-short', product: product -%}{%- endcapture -%}
+{
+  "id": {{ product.id }},
+  "name": {{ product.title | json }},
+  "image": {% if product.featured_image %}{{ product.featured_image | image_url: width: 120, height: 120 | json }}{% else %}""{% endif %},
+  "inspiration": {{ scent_short | strip | json }},
+  "variants": {
+    {%- for variant in product.variants -%}
+      {{ variant.title | downcase | remove: ' ' | json }}: {
+        "id": {{ variant.id }},
+        "available": {{ variant.available }},
+        "price": {{ variant.price }},
+        "compare": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price }}{% else %}{{ variant.price }}{% endif %}
+      }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  }
+}

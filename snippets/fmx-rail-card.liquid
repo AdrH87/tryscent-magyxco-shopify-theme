@@ -1,0 +1,119 @@
+{%- comment -%}
+  Product carousel card (sections/fmx-product-rail.liquid): the store's homepage card look (pm-card.css, fm-home-tabs.css)
+  with size chips and an Add to cart button. The chips and the button sit outside the card link and are pinned to the
+  bottom of the card (assets/ts-card-atc.css, ts-card-atc.js); product-form adds to the cart and opens the drawer.
+
+  Accepts:
+  - product: {Object} product
+  - section_id: {String} id of the section, keeps the form ids unique
+{%- endcomment -%}
+{%- liquid
+  assign rc_variant = nil
+  assign rc_sizes = 0
+  for v in product.variants
+    assign rc_t = v.title | downcase | remove: ' '
+    if rc_t == '30ml' or rc_t == '50ml' or rc_t == '100ml'
+      assign rc_sizes = rc_sizes | plus: 1
+    endif
+    if rc_t == '50ml' and v.available
+      assign rc_variant = v
+    endif
+  endfor
+  if rc_variant == nil
+    assign rc_variant = product.selected_or_first_available_variant | default: product.variants.first
+  endif
+
+  assign rc_image = product.featured_image
+  assign rc_fm = product.metafields.custom.fm_images.value | first
+  if rc_fm != blank
+    assign rc_image = rc_fm.preview_image
+  endif
+  assign rc_insp = product.metafields.custom.inspiration.value
+  assign rc_tags = product.tags | join: ',' | downcase | prepend: ',' | append: ','
+  assign rc_form_id = 'fmx-rail-atc-' | append: section_id | append: '-' | append: product.id
+-%}
+{%- capture rc_masked -%}{%- render 'pm-designer-masked', product: product -%}{%- endcapture -%}
+{%- capture rc_short -%}{%- render 'pm-designer-short', product: product -%}{%- endcapture -%}
+{%- capture rc_alt -%}{%- render 'pm-designer-short', product: product, text: rc_image.alt -%}{%- endcapture -%}
+{%- assign rc_masked = rc_masked | strip -%}
+{%- assign rc_short = rc_short | strip -%}
+<div class="pm-scope pm-tile ts-atc-item">
+  <a href="{{ product.url }}" class="pm-card pm-card--product fm-grid-card ts-atc-card{% if rc_sizes > 1 %} ts-atc-card--sizes{% endif %}">
+    <div class="pm-card__media">
+      {%- if rc_image -%}
+        <img
+          src="{{ rc_image | image_url: width: 540 }}"
+          srcset="{{ rc_image | image_url: width: 360 }} 360w, {{ rc_image | image_url: width: 540 }} 540w, {{ rc_image | image_url: width: 720 }} 720w"
+          sizes="(min-width: 990px) 25vw, (min-width: 750px) 31vw, 45vw"
+          alt="{{ rc_alt | strip | default: product.title | escape }}"
+          width="{{ rc_image.width }}"
+          height="{{ rc_image.height }}"
+          loading="lazy">
+      {%- endif -%}
+      {%- if rc_tags contains ',bestseller,' -%}
+        <div class="pm-card__badges"><span class="pm-badge pm-badge--ink">Bestseller</span></div>
+      {%- endif -%}
+    </div>
+    <div class="pm-card__body">
+      <h3 class="pm-card__title">{{ product.title | escape }}</h3>
+      <span class="pm-card__rule" aria-hidden="true"></span>
+      {%- if rc_short != blank -%}
+        <p class="pm-card__meta pm-dmeta">
+          {%- if rc_insp.image != blank and rc_masked != '1' -%}
+            <span class="pm-dthumb" aria-hidden="true">
+              {{- rc_insp.image | image_url: width: 144 | image_tag: width: 48, height: 48, widths: '48, 96, 144', sizes: '48px', loading: 'lazy', alt: '', class: 'pm-dthumb__img' -}}
+            </span>
+          {%- endif -%}
+          <span class="pm-dmeta__text">Inspired by: <span class="inspiration_heading">{{ rc_short }}</span></span>
+        </p>
+      {%- endif -%}
+      <div class="pm-card__price">
+        <span class="ab-current-price" data-ts-price>{{ rc_variant.price | money }}</span>
+        <s class="pm-card__compare" data-ts-compare{% unless rc_variant.compare_at_price > rc_variant.price %} hidden{% endunless %}>
+          {%- if rc_variant.compare_at_price > rc_variant.price -%}{{ rc_variant.compare_at_price | money }}{%- endif -%}
+        </s>
+      </div>
+      <div class="ts-atc-spacer" aria-hidden="true"></div>
+    </div>
+  </a>
+  <product-form class="ts-card-atc" data-section-id="{{ section_id }}">
+    {%- form 'product', product, id: rc_form_id, class: 'ts-card-atc__form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+      <input type="hidden" name="id" value="{{ rc_variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+      {%- if rc_sizes > 1 -%}
+        <div class="ts-card-atc__sizes" role="radiogroup" aria-label="{{ product.title | escape }}">
+          {%- assign rc_order = '100ml,50ml,30ml' | split: ',' -%}
+          {%- for rc_size in rc_order -%}
+            {%- for v in product.variants -%}
+              {%- assign rc_t = v.title | downcase | remove: ' ' -%}
+              {%- if rc_t == rc_size -%}
+                <button
+                  type="button"
+                  class="ts-card-atc__size{% if v.id == rc_variant.id %} is-active{% endif %}"
+                  role="radio"
+                  aria-checked="{% if v.id == rc_variant.id %}true{% else %}false{% endif %}"
+                  data-variant-id="{{ v.id }}"
+                  data-price="{{ v.price | money | strip_html | escape }}"
+                  data-compare="{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | strip_html | escape }}{% endif %}"
+                  {% unless v.available %}disabled{% endunless %}>
+                  {{- rc_size | remove: 'ml' }} ml
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      <button
+        type="submit"
+        name="add"
+        class="ts-card-atc__btn"
+        aria-label="{{ 'products.product.add_to_cart' | t | escape }}: {{ product.title | escape }}">
+        <span>{{ 'products.product.add_to_cart' | t }}</span>
+        {%- render 'loading-spinner' -%}
+      </button>
+      <div class="product-form__error-message-wrapper ts-card-atc__error" role="alert" hidden>
+        <span class="product-form__error-message"></span>
+      </div>
+    {%- endform -%}
+  </product-form>
+</div>

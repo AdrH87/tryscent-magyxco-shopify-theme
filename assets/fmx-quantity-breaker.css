@@ -1,0 +1,342 @@
+/* fmx-quantity-breaker.css: buy box of the shower gel product page (snippets/fmx-quantity-breaker.liquid).
+   Tokens --pm-* come from fmx-base.css (.premium), brand colours --mgx-* from magyx-brand.css. */
+.fmx-qb [x-cloak],
+.fmx-qb-modal[x-cloak] {
+  display: none !important;
+}
+
+.fmx-qb__label {
+  margin: 20px 0 10px;
+  color: var(--pm-ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.fmx-qb__sizes {
+  display: flex;
+  gap: 12px;
+}
+
+.fmx-qb__size {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--pm-line);
+  border-radius: var(--pm-radius-sm);
+  background: var(--pm-white);
+  color: var(--pm-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fmx-qb__size.is-active,
+.fmx-qb__tier.is-active {
+  border-color: var(--mgx-selected);
+  box-shadow: inset 0 0 0 1px var(--mgx-selected);
+}
+
+.fmx-qb__size:disabled {
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.fmx-qb__tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fmx-qb__tier {
+  position: relative;
+  border: 1px solid var(--pm-line);
+  border-radius: var(--pm-radius-sm);
+  background: var(--pm-white);
+}
+
+.fmx-qb__tier.is-active {
+  background: var(--pm-surface);
+}
+
+.fmx-qb__trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--pm-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fmx-qb button:focus-visible,
+.fmx-qb-modal button:focus-visible,
+.fmx-qb-modal input:focus-visible {
+  outline: 2px solid var(--pm-ink);
+  outline-offset: 2px;
+}
+
+.fmx-qb__radio {
+  flex: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #d1d5db;
+  border-radius: 50%;
+  background: var(--pm-white);
+}
+
+.fmx-qb__tier.is-active .fmx-qb__radio {
+  border: 5px solid var(--mgx-selected);
+}
+
+.fmx-qb__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fmx-qb__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.fmx-qb__save {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background: var(--mgx-sale);
+  color: var(--pm-white);
+  font-size: 11px;
+  line-height: 12px;
+}
+
+.fmx-qb__per,
+.fmx-qb__muted {
+  display: block;
+  color: var(--pm-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fmx-qb__prices {
+  flex: none;
+  text-align: right;
+}
+
+.fmx-qb__price {
+  display: block;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 800;
+}
+
+.fmx-qb__compare {
+  color: var(--pm-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fmx-qb__flag {
+  position: absolute;
+  top: -9px;
+  right: 16px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: var(--mgx-selected);
+  color: var(--pm-white);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.fmx-qb__picks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--pm-line);
+}
+
+.fmx-qb__picks-head,
+.fmx-qb__note {
+  margin: 0;
+  color: var(--pm-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fmx-qb__note {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.fmx-qb__pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fmx-qb__thumb {
+  flex: none;
+  border: 1px solid var(--pm-line);
+  border-radius: var(--pm-radius-sm);
+  background: var(--pm-white);
+  object-fit: cover;
+}
+
+.fmx-qb__pick-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fmx-qb__pick-name {
+  display: block;
+  overflow: hidden;
+  color: var(--pm-ink);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fmx-qb__change {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--pm-line);
+  border-radius: var(--pm-radius-sm);
+  background: var(--pm-white);
+  color: var(--pm-ink);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fmx-qb__change:hover {
+  border-color: var(--pm-ink);
+}
+
+.fmx-qb .pm-atc.loading > span {
+  visibility: hidden;
+}
+
+.fmx-qb-trust .mgx-pay-icons {
+  margin: 20px auto 0;
+}
+
+/* Scent picker */
+.fmx-qb-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.fmx-qb-modal__box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  height: 80vh;
+  padding: 16px;
+  border-radius: var(--pm-radius-md) var(--pm-radius-md) 0 0;
+  background: var(--pm-white);
+}
+
+.fmx-qb-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fmx-qb-modal__title {
+  margin: 0;
+  color: var(--pm-ink);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.fmx-qb-modal__close {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pm-ink);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fmx-qb-modal__search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--pm-line);
+  border-radius: var(--pm-radius-sm);
+  background: var(--pm-white);
+  color: var(--pm-ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.fmx-qb-modal__list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.fmx-qb-modal__item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--pm-line);
+  border-radius: var(--pm-radius-sm);
+  background: var(--pm-white);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fmx-qb-modal__item:hover {
+  border-color: var(--mgx-selected);
+}
+
+@media screen and (min-width: 750px) {
+  .fmx-qb-modal {
+    align-items: center;
+  }
+
+  .fmx-qb-modal__box {
+    border-radius: var(--pm-radius-md);
+  }
+}

@@ -1,0 +1,357 @@
+{%- comment -%}
+  Buy box of the shower gel product page (sections/fmx-main-product.liquid, block "quantity_breaker"): size buttons,
+  quantity cards with a scent picker, and Add to cart. Layout ported from tryscent.co.
+
+  Discounts: the cards only SHOW the store's automatic cart discount, they do not grant it. discount_steps uses the
+  same format and values as the top bar ("Goal steps" in sections/offer-timebar.liquid): "2:25, 4:30" = 2+ bottles
+  25% off, 4+ bottles 30% off. If the discount changes in Shopify admin, change it in both places.
+
+  The Alpine store is called "qb" because snippets/mgx-buybox-extras.liquid reads the chosen size from it.
+
+  Accepts:
+  - product: {Object} the product on the page
+  - section: {Object} the section
+  - picker_collection: {Object} optional; scents offered in the picker. Empty = the other products with this template
+    in the product's own collections
+  - default_size: {String} size selected first, matched against the variant title, e.g. "200"
+  - discount_steps: {String} "bottles:percent" pairs
+{%- endcomment -%}
+
+{%- unless product.available -%}
+  {% render 'sold-out-alternative', product: product, section: section %}
+{%- else -%}
+
+{%- liquid
+  assign product_form_id = 'product-form-' | append: section.id
+
+  assign current = product.selected_or_first_available_variant
+  if product.selected_variant == blank and default_size != blank
+    for variant in product.variants
+      if variant.available and variant.title contains default_size
+        assign current = variant
+        break
+      endif
+    endfor
+  endif
+  unless current.available
+    assign current = product.first_available_variant
+  endunless
+  assign current_key = current.title | downcase | remove: ' '
+-%}
+
+{%- comment -%} Scents for the picker: the product on the page first, then every other available product using this template. {%- endcomment -%}
+{%- assign seen = ',' | append: product.id | append: ',' -%}
+{%- capture scents_json -%}
+  {%- render 'fmx-quantity-breaker-scent', product: product -%}
+  {%- if picker_collection != blank -%}
+    {%- for scent in picker_collection.products limit: 50 -%}
+      {%- assign scent_key = ',' | append: scent.id | append: ',' -%}
+      {%- if scent.available and scent.template_suffix == product.template_suffix -%}
+        {%- unless seen contains scent_key -%}
+          {%- assign seen = seen | append: scent.id | append: ',' -%}
+          ,{%- render 'fmx-quantity-breaker-scent', product: scent -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
+    {%- for scent_collection in product.collections limit: 10 -%}
+      {%- for scent in scent_collection.products limit: 50 -%}
+        {%- assign scent_key = ',' | append: scent.id | append: ',' -%}
+        {%- if scent.available and scent.template_suffix == product.template_suffix -%}
+          {%- unless seen contains scent_key -%}
+            {%- assign seen = seen | append: scent.id | append: ',' -%}
+            ,{%- render 'fmx-quantity-breaker-scent', product: scent -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{{ 'fmx-quantity-breaker.css' | asset_url | stylesheet_tag }}
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js"></script>
+
+<div
+  id="atc_scroll_target"
+  class="fmx-qb"
+  x-data
+  x-effect="$store.qb.currentPrice; $store.qb.currentCompare; $store.qb.syncGlobalPrices()">
+  {%- if product.variants.size > 1 -%}
+    <h2 class="fmx-qb__label">Select size:</h2>
+    <div class="fmx-qb__sizes" id="variant-selector">
+      {%- for variant in product.variants -%}
+        {%- assign size_key = variant.title | downcase | remove: ' ' -%}
+        <button
+          type="button"
+          class="fmx-qb__size{% if variant.id == current.id %} is-active{% endif %}"
+          data-size="{{ size_key | escape }}"
+          @click="$store.qb.selectSize($el.dataset.size)"
+          :class="{ 'is-active': $store.qb.selectedSize === $el.dataset.size }"
+          :aria-pressed="$store.qb.selectedSize === $el.dataset.size"
+          {% unless variant.available %}disabled{% endunless %}>
+          {{- variant.title | escape -}}
+        </button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <h2 class="fmx-qb__label">Buy more, save more:</h2>
+
+  <div class="fmx-qb__tiers">
+    <template x-for="tier in $store.qb.tiers" :key="tier.qty">
+      <div class="fmx-qb__tier" :class="{ 'is-active': $store.qb.qty === tier.qty }">
+        <button
+          type="button"
+          class="fmx-qb__trigger"
+          @click="$store.qb.selectTier(tier.qty)"
+          :aria-pressed="$store.qb.qty === tier.qty">
+          <span class="fmx-qb__radio" aria-hidden="true"></span>
+          <span class="fmx-qb__info">
+            <span class="fmx-qb__name">
+              <span x-text="tier.qty === 1 ? '1 bottle' : tier.qty + ' bottles'"></span>
+              <span class="fmx-qb__save" x-show="tier.pct > 0" x-text="tier.pct + '% OFF'"></span>
+            </span>
+            <span
+              class="fmx-qb__per"
+              x-text="tier.qty === 1 ? 'Just one bottle' : $store.qb.money($store.qb.tierPrice(tier) / tier.qty) + ' / bottle'"></span>
+          </span>
+          <span class="fmx-qb__prices">
+            <span class="fmx-qb__price" x-text="$store.qb.money($store.qb.tierPrice(tier))"></span>
+            <s
+              class="fmx-qb__compare"
+              x-show="$store.qb.tierCompare(tier) > $store.qb.tierPrice(tier)"
+              x-text="$store.qb.money($store.qb.tierCompare(tier))"></s>
+          </span>
+        </button>
+        <span class="fmx-qb__flag" x-show="tier.best">Best value</span>
+
+        <template x-if="$store.qb.qty === tier.qty && tier.qty > 1 && $store.qb.scents.length > 1">
+          <div class="fmx-qb__picks">
+            <p class="fmx-qb__picks-head">
+              <span x-text="tier.qty"></span> bottles. Mix and match your scents:
+            </p>
+            <template x-for="(pick, i) in $store.qb.picks" :key="i">
+              <div class="fmx-qb__pick">
+                <img :src="pick.image" :alt="pick.name" width="44" height="44" class="fmx-qb__thumb">
+                <span class="fmx-qb__pick-text">
+                  <span class="fmx-qb__pick-name" x-text="pick.name"></span>
+                  <span class="fmx-qb__muted" x-show="pick.inspiration" x-text="'Inspired by ' + pick.inspiration"></span>
+                </span>
+                <button
+                  type="button"
+                  class="fmx-qb__change"
+                  @click="$store.qb.openPicker(i)"
+                  :aria-label="'Change scent ' + (i + 1) + ': ' + pick.name">Change</button>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+  <p class="fmx-qb__note">Discount is applied automatically in your cart.</p>
+
+  <product-form
+    class="product-form fmx-product-form"
+    data-section-id="{{ section.id }}"
+    @submit.capture="$store.qb.prepareSubmit($event)">
+    <div class="product-form__error-message-wrapper" role="alert" hidden>
+      <span class="product-form__error-message"></span>
+    </div>
+    {%- form 'product', product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+      {%- comment -%} Needed by product-form.js, and adds one bottle if Alpine did not load. Disabled on submit otherwise. {%- endcomment -%}
+      <input
+        type="hidden"
+        name="id"
+        id="product-variant-id"
+        class="product-variant-id"
+        value="{{ current.id }}"
+        :value="$store.qb.selectedVariantId">
+      <template x-for="(line, i) in $store.qb.lines" :key="line.id">
+        <span hidden>
+          <input type="hidden" :name="'items[' + i + '][id]'" :value="line.id">
+          <input type="hidden" :name="'items[' + i + '][quantity]'" :value="line.quantity">
+        </span>
+      </template>
+      <button
+        type="submit"
+        name="add"
+        class="atc-button cta_product_from_submit_btn button button--full-width button--primary pm-btn pm-btn--primary pm-atc"
+        aria-label="{{ 'products.product.add_to_cart' | t | escape }}">
+        <span>
+          {{ 'products.product.add_to_cart' | t }} &middot;
+          <span class="current-price">{{ current.price | money }}</span>
+        </span>
+        {%- render 'loading-spinner' -%}
+      </button>
+    {%- endform -%}
+  </product-form>
+
+  <template x-teleport="body">
+    <div
+      class="premium fmx-qb-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Choose scent"
+      x-show="$store.qb.pickerOpen"
+      x-cloak
+      @keydown.escape.window="$store.qb.pickerOpen = false">
+      <div class="fmx-qb-modal__box" @click.outside="$store.qb.pickerOpen = false">
+        <div class="fmx-qb-modal__head">
+          <h2 class="fmx-qb-modal__title">Choose scent</h2>
+          <button type="button" class="fmx-qb-modal__close" aria-label="Close" @click="$store.qb.pickerOpen = false">&times;</button>
+        </div>
+        <input
+          type="search"
+          class="fmx-qb-modal__search"
+          placeholder="Search scent"
+          aria-label="Search scent"
+          x-model="$store.qb.search">
+        <div class="fmx-qb-modal__list">
+          <template x-for="scent in $store.qb.visibleScents" :key="scent.id">
+            <button type="button" class="fmx-qb-modal__item" @click="$store.qb.pick(scent)">
+              <img :src="scent.image" :alt="scent.name" width="56" height="56" loading="lazy" class="fmx-qb__thumb">
+              <span class="fmx-qb__pick-text">
+                <span class="fmx-qb__pick-name" x-text="scent.name"></span>
+                <span class="fmx-qb__muted" x-show="scent.inspiration" x-text="'Inspired by ' + scent.inspiration"></span>
+              </span>
+              <span class="fmx-qb__change" aria-hidden="true">Select</span>
+            </button>
+          </template>
+          <p class="fmx-qb__muted" x-show="$store.qb.visibleScents.length === 0">No scents found.</p>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+
+<script>
+  document.addEventListener('alpine:init', function () {
+    {%- comment -%} Shop's money format for the shopper's currency, read from Shopify's own output for 1234.56. {%- endcomment -%}
+    var sample = {{ 123456 | money | strip_html | json }}.match(/^(.*?)1(\D?)234(\D)56(.*)$/);
+    var fallback = new Intl.NumberFormat('en', { style: 'currency', currency: {{ cart.currency.iso_code | default: shop.currency | json }} });
+
+    function money(cents) {
+      var v = Math.round(cents);
+      if (!sample) return fallback.format(v / 100);
+      var whole = String(Math.floor(v / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, sample[2]);
+      return sample[1] + whole + sample[3] + String(v % 100).padStart(2, '0') + sample[4];
+    }
+
+    var tiers = [{ qty: 1, pct: 0, best: false }];
+    {{ discount_steps | json }}.split(',').forEach(function (step) {
+      var parts = step.split(':');
+      var qty = parseInt(parts[0], 10);
+      var pct = parseFloat(parts[1]);
+      if (qty > 1 && pct > 0) tiers.push({ qty: qty, pct: pct, best: false });
+    });
+    tiers.sort(function (a, b) { return a.qty - b.qty; });
+    if (tiers.length > 1) tiers[tiers.length - 1].best = true;
+
+    var scents = [{{ scents_json }}];
+
+    Alpine.store('qb', {
+      tiers: tiers,
+      scents: scents,
+      selectedSize: {{ current_key | json }},
+      qty: 1,
+      picks: [scents[0]],
+      pickerOpen: false,
+      search: '',
+      slot: 0,
+
+      get unit() { return scents[0].variants[this.selectedSize]; },
+      get selectedVariantId() { return this.unit.id; },
+      get tier() {
+        var qty = this.qty;
+        return tiers.find(function (t) { return t.qty === qty; });
+      },
+      get currentPrice() { return this.tierPrice(this.tier); },
+      get currentCompare() { return this.tierCompare(this.tier); },
+
+      {%- comment -%} Full price of a card: the picked scents for the selected card, this product's price for the others. {%- endcomment %}
+      tierSum: function (tier, field) {
+        var self = this;
+        if (tier.qty !== this.qty) return tier.qty * this.unit[field];
+        return this.picks.reduce(function (sum, p) { return sum + p.variants[self.selectedSize][field]; }, 0);
+      },
+      tierPrice: function (tier) { return Math.round(this.tierSum(tier, 'price') * (100 - tier.pct) / 100); },
+      tierCompare: function (tier) { return this.tierSum(tier, 'compare'); },
+      money: money,
+
+      {%- comment -%} One cart line per scent, e.g. 4 bottles of the same scent = one line with quantity 4. {%- endcomment %}
+      get lines() {
+        var size = this.selectedSize;
+        var lines = [];
+        this.picks.forEach(function (p) {
+          var id = p.variants[size].id;
+          var line = lines.find(function (l) { return l.id === id; });
+          if (line) line.quantity += 1;
+          else lines.push({ id: id, quantity: 1 });
+        });
+        return lines;
+      },
+
+      has: function (scent, size) {
+        var v = scent.variants[size];
+        return !!(v && v.available);
+      },
+
+      selectSize: function (size) {
+        var self = this;
+        if (!this.has(scents[0], size)) return;
+        {%- comment -%} A picked scent that does not come in the new size goes back to the scent on the page. {%- endcomment %}
+        this.picks = this.picks.map(function (p) { return self.has(p, size) ? p : scents[0]; });
+        this.selectedSize = size;
+      },
+
+      selectTier: function (qty) {
+        var picks = this.picks.slice(0, qty);
+        while (picks.length < qty) picks.push(scents[0]);
+        this.picks = picks;
+        this.qty = qty;
+      },
+
+      get visibleScents() {
+        var self = this;
+        var term = this.search.trim().toLowerCase();
+        return scents.filter(function (s) {
+          return self.has(s, self.selectedSize) && (s.name + ' ' + s.inspiration).toLowerCase().includes(term);
+        });
+      },
+      openPicker: function (slot) {
+        this.slot = slot;
+        this.search = '';
+        this.pickerOpen = true;
+      },
+      pick: function (scent) {
+        this.picks[this.slot] = scent;
+        this.pickerOpen = false;
+      },
+
+      {%- comment -%} Other prices on the page (floating Add to cart bar). {%- endcomment %}
+      syncGlobalPrices: function () {
+        var text = money(this.currentPrice);
+        document.querySelectorAll('.current-price').forEach(function (el) { el.textContent = text; });
+      },
+
+      {%- comment -%} Runs before product-form.js: only items[] may be sent, not the single id as well. {%- endcomment %}
+      prepareSubmit: function (event) {
+        var id = event.target.querySelector('[name="id"]');
+        if (id) id.disabled = true;
+      }
+    });
+  });
+</script>
+{%- endunless -%}
+
+{%- capture ships_text -%}Ships Next Day from {% render 'ships-from-location' %}{%- endcapture -%}
+<div class="fmx-qb-trust">
+  {% render 'mgx-payment-icons' %}
+  {% render 'mgx-shipping-badges',
+    product: product,
+    delivery_text: ships_text,
+    carrier_text: 'Secure shipping with FedEx & UPS',
+    guarantee_text: '60-day money-back guarantee'
+  %}
+</div>
