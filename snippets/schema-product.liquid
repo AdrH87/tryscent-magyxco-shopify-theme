@@ -88,7 +88,8 @@ Namespace/key can be changed below.
         "shippingDestination": { "@type": "DefinedRegion", "addressCountry": {{ mgx_cc | json }} },
         "deliveryTime": { "@type": "ShippingDeliveryTime",
           "handlingTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 1, "unitCode": "DAY" },
-          "transitTime": { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 4, "unitCode": "DAY" } }
+          "transitTime": { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 4, "unitCode": "DAY" } ,
+          "businessDays": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday"] } }
       },
       {%- endif -%}
       "seller": { "@type": "Organization", "@id": {{ shop.url | append: '/#organization' | json }}, "name": "MAGYX" },
@@ -98,8 +99,6 @@ Namespace/key can be changed below.
         "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
         "merchantReturnDays": 60,
         "refundType": ["https://schema.org/FullRefund", "https://schema.org/ExchangeRefund"],
-        "returnMethod": "https://schema.org/ReturnByMail",
-        "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility",
         "merchantReturnLink": "https://www.magyx.co/policies/refund-policy"
       }
     }{% unless forloop.last %},{% endunless %}
