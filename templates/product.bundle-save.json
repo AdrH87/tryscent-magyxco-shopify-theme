@@ -176,7 +176,7 @@
       ],
       "settings": {
         "bundle_handle": "bundle-and-save",
-        "collection": "best-sellers",
+        "collection": "perfumes-all",
         "bottle_size": "50ml",
         "pricing_mode": "bundle_product",
         "bottle_property": "Bottle",
