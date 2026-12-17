@@ -46,6 +46,7 @@
           "settings": {
             "show_quantity_breaker": false,
             "discount_steps": "2:25, 4:30, 6:35, 8:40",
+            "picker_collection": "",
             "default_size": "200"
           }
         },

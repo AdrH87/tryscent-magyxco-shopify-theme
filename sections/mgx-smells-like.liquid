@@ -168,7 +168,7 @@
         {%- assign ie_cl = 'Gucci,Hugo Boss,Boss Bottled,Burberry,Chloé,Chloe,Marc Jacobs,Calvin Klein,Davidoff,Miu Miu,Kylie,Jil Sander,Joop,Tiffany,Cool Water,Hugo Man' | split: ',' -%}
         {%- for c in ie_cl -%}{%- if insp contains c or page.title contains c -%}{%- assign ie_coty = true -%}{%- endif -%}{%- endfor -%}
         {%- unless ie_coty -%}
-        {%- assign ie_pct = '21%' -%}{%- if v.title contains '24%' -%}{%- assign ie_pct = '24%' -%}{%- elsif v.title contains '30%' -%}{%- assign ie_pct = '30%' -%}{%- endif -%}
+        {%- assign ie_pct = '20%' -%}{%- if v.title contains '24%' -%}{%- assign ie_pct = '24%' -%}{%- elsif v.title contains '30%' -%}{%- assign ie_pct = '30%' -%}{%- endif -%}
         <p class="mgx-ie-answer" data-mgx-lead="ie1" style="margin:0 0 14px"><strong>Best {{ insp }} alternative in Ireland: MAGYX No. {{ no }}</strong>, {{ v.price | money }} for {{ size }} ({{ ie_pct }} perfume oil, {{ longevity }}), 60-day money-back guarantee, delivered to Ireland in 2–4 business days with no customs charges.</p>
         {%- endunless -%}
       {%- endif -%}
@@ -204,7 +204,7 @@
       </ul>
       <p class="mgx-answer" style="margin-top:16px">
         <strong>MAGYX No. {{ no }} is our take on {{ insp }}</strong>{% if fam != blank %}: a {{ fam | downcase }}{% endif %}{% if top1 != blank %} with {{ top1 | downcase }}, {{ heart1 | downcase }} and {{ base1 | downcase }}{% endif %}.
-        {{ size }} Eau de Parfum, 21% perfume oil, lasts {{ longevity }}.
+        {{ size }} Eau de Parfum, 20% perfume oil, lasts {{ longevity }}.
       </p>
 
       {%- if p.metafields.custom.agent_compare_table != blank or p.metafields.custom.agent_compare_next != blank or p.metafields.custom.agent_compare_preview != blank -%}
@@ -219,7 +219,7 @@
             {%- if fam != blank -%}<tr><th scope="row">Scent family</th><td class="mgx-us">{{ fam }}</td><td>{{ fam }}</td></tr>{%- endif -%}
             {%- if top1 != blank -%}<tr><th scope="row">Key notes</th><td class="mgx-us">{{ top1 }}, {{ heart1 }}, {{ base1 }}</td><td>Same key accords</td></tr>{%- endif -%}
             <tr><th scope="row">Size</th><td class="mgx-us">{{ size }}</td><td>Varies</td></tr>
-            <tr><th scope="row">Strength</th><td class="mgx-us">Eau de Parfum, 21% oil</td><td>Varies</td></tr>
+            <tr><th scope="row">Strength</th><td class="mgx-us">Eau de Parfum, 20% oil</td><td>Varies</td></tr>
             <tr><th scope="row">Lasts</th><td class="mgx-us">{{ longevity }}</td><td>Varies</td></tr>
             <tr><th scope="row">Scent match</th><td class="mgx-us">95% scent similarity</td><td>The original</td></tr>
           </tbody>
