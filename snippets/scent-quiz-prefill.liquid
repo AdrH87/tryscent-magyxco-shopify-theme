@@ -31,7 +31,7 @@
       var t0 = Date.now();
       (function poll() {
         fetch(root + 'cart.js', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
-          var hasGift = (c.items || []).some(function (i) { return i.properties && i.properties._free_product; });
+          var hasGift = (c.items || []).some(function (i) { return i.properties && (i.properties._free_product || i.properties._ribbon_gift); });
           if (hasGift || Date.now() - t0 > 4000) location.href = root + 'checkout';
           else setTimeout(poll, 300);
         }).catch(function () { location.href = root + 'checkout'; });
