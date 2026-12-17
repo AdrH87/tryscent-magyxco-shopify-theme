@@ -45,6 +45,7 @@
           "type": "quantity_breaker",
           "settings": {
             "discount_steps": "2:25, 4:30, 6:35, 8:40",
+            "picker_collection": "",
             "default_size": "200"
           }
         },
@@ -160,6 +161,7 @@
     },
     "fmx_scent_notes": {
       "type": "fmx-scent-notes",
+      "disabled": true,
       "settings": {
         "color_scheme": "scheme-4",
         "band_background": "#000000",
@@ -724,12 +726,11 @@
   },
   "order": [
     "main",
-    "fmx_product_rail",
     "fmx_faq",
+    "fmx_product_rail",
     "fmx_scent_notes",
     "fmx_stacks_up",
     "fmx_reviews",
     "floating-atc"
   ]
 }
-
