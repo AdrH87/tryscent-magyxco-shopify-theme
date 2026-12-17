@@ -23,7 +23,7 @@
 <g:item_group_id>{{ product.id }}</g:item_group_id>
 <title>MAGYX No. {{ no | escape }} Eau de Parfum {{ sz | escape }}</title>
 <link>{{ shop.url }}{{ root }}/products/{{ h }}?variant={{ v.id }}</link>
-<g:description>{{ desc | strip_newlines | escape }} {% if v.title contains '24%' %}24%{% else %}21%{% endif %} perfume oil.</g:description>
+<g:description>{{ desc | strip_newlines | escape }} {% if v.title contains '24%' %}24%{% else %}20%{% endif %} perfume oil.</g:description>
 <g:price>{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money_without_currency | replace: ',', '.' }}{% else %}{{ v.price | money_without_currency | replace: ',', '.' }}{% endif %} {{ cur }}</g:price>
 {%- if v.compare_at_price > v.price %}<g:sale_price>{{ v.price | money_without_currency | replace: ',', '.' }} {{ cur }}</g:sale_price>{% endif %}
 <g:availability>{% if v.available %}in stock{% else %}out of stock{% endif %}</g:availability>

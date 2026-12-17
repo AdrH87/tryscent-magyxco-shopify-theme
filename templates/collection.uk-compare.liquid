@@ -18,8 +18,8 @@
 {%- assign fam = mf.scent_family.value | default: mf.fragrance_family.value | default: '' | strip -%}
 {%- assign pack = false -%}{%- if product.handle contains '3-pack' -%}{%- assign pack = true -%}{%- endif -%}
 {%- for v in product.variants -%}
-{%- assign oil = '' -%}{%- if v.title contains '24%' %}{% assign oil = '24%' %}{% elsif v.title contains '30%' %}{% assign oil = '30%' %}{% elsif v.title contains '21%' %}{% assign oil = '21%' %}{% endif -%}
-{%- if oil == '' -%}{%- assign c = mf.concentration.value | default: '' -%}{%- if c contains '21%' %}{% assign oil = '21%' %}{% elsif c contains '24%' %}{% assign oil = '24%' %}{% endif -%}{%- endif -%}
+{%- assign oil = '' -%}{%- if v.title contains '24%' %}{% assign oil = '24%' %}{% elsif v.title contains '30%' %}{% assign oil = '30%' %}{% elsif v.title contains '20%' %}{% assign oil = '20%' %}{% endif -%}
+{%- if oil == '' -%}{%- assign c = mf.concentration.value | default: '' -%}{%- if c contains '20%' %}{% assign oil = '20%' %}{% elsif c contains '24%' %}{% assign oil = '24%' %}{% endif -%}{%- endif -%}
 {%- assign sz = '50ml' -%}{%- if v.title contains '100ml' %}{% assign sz = '100ml' %}{% elsif v.title contains '30ml' %}{% assign sz = '30ml' %}{% elsif v.title contains '10ml' %}{% assign sz = '10ml' %}{% endif -%}
 {%- if pack %}{% assign sz = '3 x 50ml' %}{% endif -%}
 <item>
