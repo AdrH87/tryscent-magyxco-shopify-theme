@@ -125,6 +125,14 @@
     "fm_home_tabs": {
       "type": "fm-home-tabs",
       "blocks": {
+        "tab_new": {
+          "type": "collection",
+          "settings": {
+            "tab_title": "NEW: 30% EDP",
+            "collection": "intense-1",
+            "button_text": "View all"
+          }
+        },
         "collection_CUgwid": {
           "type": "collection",
           "settings": {
@@ -138,15 +146,6 @@
           "settings": {
             "tab_title": "Best sellers",
             "collection": "best-sellers",
-            "button_text": "View all"
-          }
-        },
-        "tab_new": {
-          "type": "collection",
-          "disabled": true,
-          "settings": {
-            "tab_title": "New scents",
-            "collection": "new-scents",
             "button_text": "View all"
           }
         },
@@ -168,9 +167,9 @@
         }
       },
       "block_order": [
+        "tab_new",
         "collection_CUgwid",
         "tab_best",
-        "tab_new",
         "tab_her",
         "tab_him"
       ],
