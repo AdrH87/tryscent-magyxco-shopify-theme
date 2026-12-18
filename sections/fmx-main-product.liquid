@@ -50,7 +50,7 @@
     data-product-id="{{ product.id }}"
     data-update-url="true"
     data-url="{{ product.url }}">
-    <div class="pm-pdp">
+    <div class="pm-pdp{% if section.settings.hide_media %} pm-pdp--main-only{% endif %}">
       <div class="product product--large product--left grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
           {% render 'fmx-media-gallery', product: product, section: section %}
@@ -74,6 +74,14 @@
                       assign fmx_eyebrow = 'For him'
                     elsif fmx_gender_tags contains ',women,' or fmx_gender_tags contains ',woman,'
                       assign fmx_eyebrow = 'For her'
+                    else
+                      # No gender tag (UTIQUE gels): fall back to custom.gender (Unisex / Woman), as on tryscent.co.
+                      assign fmx_gender = product.metafields.custom.gender.value | downcase
+                      if fmx_gender contains 'unisex'
+                        assign fmx_eyebrow = 'Unisex'
+                      elsif fmx_gender contains 'woman' or fmx_gender contains 'women'
+                        assign fmx_eyebrow = 'For her'
+                      endif
                     endif
                   -%}
                   <div class="pm-rating{% if fmx_eyebrow == blank %} pm-rating--solo{% endif %}" {{ block.shopify_attributes }}>
@@ -224,6 +232,13 @@
       "id": "color_scheme",
       "label": "Color scheme",
       "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_media",
+      "label": "Hide image gallery",
+      "info": "Shows only the main image: no other images, thumbnails or arrows.",
+      "default": false
     },
     {
       "type": "header",

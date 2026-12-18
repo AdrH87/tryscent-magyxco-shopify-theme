@@ -92,11 +92,11 @@
       "type": "fmx-product-rail",
       "settings": {
         "heading": "Discover our new scents",
-        "collection": "new-scents",
+        "collection": "utique-shower-gel",
         "products_count": 10,
         "color_scheme": "scheme-1",
-        "padding_top": 16,
-        "padding_bottom": 80
+        "padding_top": 8,
+        "padding_bottom": 8
       }
     },
     "fmx_faq": {
@@ -184,7 +184,7 @@
         "closing_text": "",
         "color_scheme": "scheme-1",
         "open_first_collapsible_row": false,
-        "padding_top": 96,
+        "padding_top": 36,
         "padding_bottom": 80
       }
     },
@@ -914,13 +914,13 @@
   },
   "order": [
     "main",
+    "fmx_product_rail",
+    "fmx_faq",
     "ph_benefits",
     "ph_duo",
     "ph_layering",
     "fmx_stacks_up",
     "fmx_reviews",
-    "fmx_faq",
-    "fmx_product_rail",
     "fmx_scent_notes",
     "floating-atc"
   ]

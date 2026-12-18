@@ -122,6 +122,10 @@ TODO: Show bestseller tag if the product contains "bestseller" tag.
         {% if card_product.tags contains '25_edp' %}
           <div class="absolute z-50 mgx-badge-amber font-medium text-xs tracking-normal md:text-base px-2 py-1 leading-none top-0 left-0 text-center">25% EDP</div>
         {% endif %}
+        {%- assign mgx_card_tags = card_product.tags | join: ',' | downcase | prepend: ',' | append: ',' -%}
+        {% if mgx_card_tags contains ',pheromone,' %}
+          <div class="absolute z-50 mgx-badge-amber font-medium text-xs tracking-normal md:text-base px-2 py-1 leading-none top-0 left-0 text-center">Pheromone+</div>
+        {% endif %}
         {% if false %}
           <div class="absolute z-50 bg-[#226139] font-medium text-xs tracking-normal text-white px-2 py-1 leading-none top-0 left-0 text-center">{{ card_product.metafields.custom.custom_label }}</div>
         {% endif %}
