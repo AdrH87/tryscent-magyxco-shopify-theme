@@ -15,6 +15,7 @@
     in the product's own collections
   - default_size: {String} size selected first, matched against the variant title, e.g. "200"
   - discount_steps: {String} "bottles:percent" pairs
+  - show_tiers: {Boolean} false = no quantity cards: size buttons, price and Add to cart for one bottle
 {%- endcomment -%}
 
 {%- unless product.available -%}
@@ -22,6 +23,9 @@
 {%- else -%}
 
 {%- liquid
+  if show_tiers == false
+    assign discount_steps = ''
+  endif
   assign product_form_id = 'product-form-' | append: section.id
 
   assign current = product.selected_or_first_available_variant
@@ -43,7 +47,8 @@
 {%- assign seen = ',' | append: product.id | append: ',' -%}
 {%- capture scents_json -%}
   {%- render 'fmx-quantity-breaker-scent', product: product -%}
-  {%- if picker_collection != blank -%}
+  {%- if show_tiers == false -%}
+  {%- elsif picker_collection != blank -%}
     {%- for scent in picker_collection.products limit: 50 -%}
       {%- assign scent_key = ',' | append: scent.id | append: ',' -%}
       {%- if scent.available and scent.template_suffix == product.template_suffix -%}
@@ -95,6 +100,7 @@
     </div>
   {%- endif -%}
 
+  {%- unless show_tiers == false -%}
   <h2 class="fmx-qb__label">Buy more, save more:</h2>
 
   <div class="fmx-qb__tiers">
@@ -150,6 +156,19 @@
     </template>
   </div>
   <p class="fmx-qb__note">Discount is applied automatically in your cart.</p>
+  {%- else -%}
+  <div class="pm-subtotal">
+    <span>Subtotal</span>
+    <span class="fmx-subtotal__price" role="status">
+      <s
+        class="pm-subtotal__compare"
+        x-show="$store.qb.currentCompare > $store.qb.currentPrice"
+        x-text="$store.qb.money($store.qb.currentCompare)"
+        {% unless current.compare_at_price > current.price %}style="display: none"{% endunless %}>{{ current.compare_at_price | money }}</s>
+      <span class="current-price pm-subtotal__value">{{ current.price | money }}</span>
+    </span>
+  </div>
+  {%- endunless -%}
 
   <product-form
     class="product-form fmx-product-form"

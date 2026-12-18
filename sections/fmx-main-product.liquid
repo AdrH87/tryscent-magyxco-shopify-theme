@@ -50,7 +50,7 @@
     data-product-id="{{ product.id }}"
     data-update-url="true"
     data-url="{{ product.url }}">
-    <div class="pm-pdp">
+    <div class="pm-pdp{% if section.settings.hide_media %} pm-pdp--main-only{% endif %}">
       <div class="product product--large product--left grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
           {% render 'fmx-media-gallery', product: product, section: section %}
@@ -74,6 +74,14 @@
                       assign fmx_eyebrow = 'For him'
                     elsif fmx_gender_tags contains ',women,' or fmx_gender_tags contains ',woman,'
                       assign fmx_eyebrow = 'For her'
+                    else
+                      # No gender tag (UTIQUE gels): fall back to custom.gender (Unisex / Woman), as on tryscent.co.
+                      assign fmx_gender = product.metafields.custom.gender.value | downcase
+                      if fmx_gender contains 'unisex'
+                        assign fmx_eyebrow = 'Unisex'
+                      elsif fmx_gender contains 'woman' or fmx_gender contains 'women'
+                        assign fmx_eyebrow = 'For her'
+                      endif
                     endif
                   -%}
                   <div class="pm-rating{% if fmx_eyebrow == blank %} pm-rating--solo{% endif %}" {{ block.shopify_attributes }}>
@@ -146,6 +154,17 @@
                     <ul class="pm-benefits" {{ block.shopify_attributes }}>{{ fmx_benefits }}</ul>
                   {%- endif -%}
 
+                {%- when 'ph_badges' -%}
+                  {%- comment -%} Pheromone chips under the title: up to 3 short labels with icons. {%- endcomment -%}
+                  {%- if block.settings.chip_1 != blank or block.settings.chip_2 != blank or block.settings.chip_3 != blank -%}
+                    {{ 'ph-pheromone.css' | asset_url | stylesheet_tag }}
+                    <ul class="ph-chips" role="list" {{ block.shopify_attributes }}>
+                      {%- if block.settings.chip_1 != blank -%}<li class="ph-chip ph-chip--first">{%- render 'ph-icon', icon: block.settings.icon_1, size: 15, stroke: 1.7 -%}{{ block.settings.chip_1 | escape }}</li>{%- endif -%}
+                      {%- if block.settings.chip_2 != blank -%}<li class="ph-chip">{%- render 'ph-icon', icon: block.settings.icon_2, size: 15, stroke: 1.7 -%}{{ block.settings.chip_2 | escape }}</li>{%- endif -%}
+                      {%- if block.settings.chip_3 != blank -%}<li class="ph-chip">{%- render 'ph-icon', icon: block.settings.icon_3, size: 15, stroke: 1.7 -%}{{ block.settings.chip_3 | escape }}</li>{%- endif -%}
+                    </ul>
+                  {%- endif -%}
+
                 {%- when 'custom_liquid' -%}
                   {{ block.settings.custom_liquid }}
 
@@ -156,7 +175,8 @@
                       section: section,
                       picker_collection: block.settings.picker_collection,
                       default_size: block.settings.default_size,
-                      discount_steps: block.settings.discount_steps
+                      discount_steps: block.settings.discount_steps,
+                      show_tiers: block.settings.show_quantity_breaker
                     %}
                     {%- render 'mgx-buybox-extras', product: product, part: 'both' -%}
                   </div>
@@ -212,6 +232,13 @@
       "id": "color_scheme",
       "label": "Color scheme",
       "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_media",
+      "label": "Hide image gallery",
+      "info": "Shows only the main image: no other images, thumbnails or arrows.",
+      "default": false
     },
     {
       "type": "header",
@@ -298,6 +325,19 @@
       ]
     },
     {
+      "type": "ph_badges",
+      "name": "Pheromone chips",
+      "limit": 1,
+      "settings": [
+        { "type": "select", "id": "icon_1", "label": "Icon 1", "default": "flame", "options": [ { "value": "flame", "label": "Flame" }, { "value": "layers", "label": "Layers" }, { "value": "leaf", "label": "Leaf" }, { "value": "drop", "label": "Drop" }, { "value": "sparkle", "label": "Sparkle" }, { "value": "heart", "label": "Heart" } ] },
+        { "type": "text", "id": "chip_1", "label": "Chip 1", "default": "Pheromone-infused" },
+        { "type": "select", "id": "icon_2", "label": "Icon 2", "default": "layers", "options": [ { "value": "flame", "label": "Flame" }, { "value": "layers", "label": "Layers" }, { "value": "leaf", "label": "Leaf" }, { "value": "drop", "label": "Drop" }, { "value": "sparkle", "label": "Sparkle" }, { "value": "heart", "label": "Heart" } ] },
+        { "type": "text", "id": "chip_2", "label": "Chip 2", "default": "Matches the UTIQUE perfume" },
+        { "type": "select", "id": "icon_3", "label": "Icon 3", "default": "leaf", "options": [ { "value": "flame", "label": "Flame" }, { "value": "layers", "label": "Layers" }, { "value": "leaf", "label": "Leaf" }, { "value": "drop", "label": "Drop" }, { "value": "sparkle", "label": "Sparkle" }, { "value": "heart", "label": "Heart" } ] },
+        { "type": "text", "id": "chip_3", "label": "Chip 3", "default": "Vegan" }
+      ]
+    },
+    {
       "type": "custom_liquid",
       "name": "Custom liquid",
       "settings": [
@@ -313,6 +353,13 @@
       "name": "Quantity and Add to cart",
       "limit": 1,
       "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_quantity_breaker",
+          "label": "Show quantity cards",
+          "info": "On: the quantity discount cards with the scent picker. Off: only the size buttons, price and Add to cart.",
+          "default": true
+        },
         {
           "type": "text",
           "id": "discount_steps",

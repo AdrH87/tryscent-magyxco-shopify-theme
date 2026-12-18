@@ -2,13 +2,25 @@
   Editorial product gallery for sections/fmx-main-product.liquid (ported from tryscent.co). From 990px one large image
   with a counter, arrows and a thumbnail row; below 990 a swipe slider with a thumbnail column on the right.
   Images: the files in custom.fm_images followed by the first product image; without fm_images every product image.
-  No marketing images: they are about perfume. Swiper is loaded by layout/theme.liquid. Styles: assets/fmx-pdp.css.
+  Then, only on the template product.tsr-fm-utique-shower-gel, the shower gel marketing images: metaobject
+  shower_gel_marketing_images, entry english, field images; without that entry the two assets/shower-gel-*.jpg files.
+  The shared marketing_images entries are about perfume and are not used here.
+  Swiper is loaded by layout/theme.liquid. Styles: assets/fmx-pdp.css.
 
   Accepts: product {Object}, section {Object}
 {%- endcomment -%}
 {%- liquid
   assign gid = section.id
   assign fm_images = product.metafields.custom.fm_images.value
+  assign marketing_images = nil
+  assign marketing_files = ''
+  if template.suffix == 'tsr-fm-utique-shower-gel'
+    assign marketing_images = shop.metaobjects['shower_gel_marketing_images']['english'].images.value
+    if marketing_images == blank
+      assign marketing_files = 'shower-gel-why-choose.jpg,shower-gel-fragrance-notes.jpg'
+    endif
+  endif
+  assign marketing_files = marketing_files | split: ','
   assign own_limit = 50
   if fm_images != blank
     assign own_limit = 1
@@ -23,6 +35,21 @@
   {%- for image in product.images limit: own_limit -%}
     {%- assign index = index | plus: 1 -%}
     {%- render 'fmx-media-gallery-image', image: image, alt: image.alt, product: product, index: index -%}
+  {%- endfor -%}
+  {%- for image in marketing_images -%}
+    {%- assign index = index | plus: 1 -%}
+    {%- render 'fmx-media-gallery-image', image: image, alt: image.alt, product: product, index: index -%}
+  {%- endfor -%}
+  {%- for file in marketing_files -%}
+    {%- assign index = index | plus: 1 -%}
+    {%- assign file_alt = file | remove: '.jpg' | replace: '-', ' ' | capitalize -%}
+    <img
+      src="{{ file | asset_url }}"
+      alt="{{ file_alt | escape }}"
+      width="1254"
+      height="1254"
+      loading="lazy"
+      class="productSwiperImage swiper-slide">
   {%- endfor -%}
 {%- endcapture -%}
 
@@ -52,6 +79,18 @@
           {%- endfor -%}
           {%- for image in product.images limit: own_limit -%}
             {%- render 'fmx-media-gallery-image', image: image, alt: image.alt, product: product, thumb: true -%}
+          {%- endfor -%}
+          {%- for image in marketing_images -%}
+            {%- render 'fmx-media-gallery-image', image: image, alt: image.alt, product: product, thumb: true -%}
+          {%- endfor -%}
+          {%- for file in marketing_files -%}
+            <img
+              src="{{ file | asset_img_url: '200x200' }}"
+              alt=""
+              width="150"
+              height="150"
+              loading="lazy"
+              class="productThumbnail swiper-slide">
           {%- endfor -%}
         </div>
       </div>
